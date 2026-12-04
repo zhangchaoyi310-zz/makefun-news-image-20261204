@@ -44,3 +44,11 @@ Date: 2026-12-04 (CST). Bounty deadline: 2026-12-06 08:00 CST. Status: entry bui
 ## 5. Next step (handled by the main conversation)
 - Publish code to a public GitHub repo and submit the PNG on make.fun before
   2026-12-06 08:00 CST.
+
+## 2026-12-04 17:13 (CST) — Submission file completion
+
+make.fun's submission checks required three more root-level files; added locally:
+
+- `main.py` — copy of `generate.py` (the entry program) with a header comment noting it is the entry filename make.fun requires; identical content otherwise.
+- `LICENSE` — standard MIT License text, Copyright (c) 2026 Zhang Chaoyi.
+- `makefun-run.json` — real run record: re-ran `python3 main.py` (Python 3.12.3, exit 0, 2026-12-04T17:13:19+08:00), regenerated `world-news-2026-12-04.png` (1600×2278). Output sha256 `df7172fb4f48e1d7da60475551837ebc55d8c6711acfbc11fe2bff15a82c5627` — identical to the previous build, confirming deterministic output.
