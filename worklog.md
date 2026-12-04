@@ -52,3 +52,7 @@ make.fun's submission checks required three more root-level files; added locally
 - `main.py` — copy of `generate.py` (the entry program) with a header comment noting it is the entry filename make.fun requires; identical content otherwise.
 - `LICENSE` — standard MIT License text, Copyright (c) 2026 Zhang Chaoyi.
 - `makefun-run.json` — real run record: re-ran `python3 main.py` (Python 3.12.3, exit 0, 2026-12-04T17:13:19+08:00), regenerated `world-news-2026-12-04.png` (1600×2278). Output sha256 `df7172fb4f48e1d7da60475551837ebc55d8c6711acfbc11fe2bff15a82c5627` — identical to the previous build, confirming deterministic output.
+
+## 2026-12-04 21:00 (CST) — Size-compliance fix
+
+Competition rules cap the image at ≤1024×1024 px and ≤1 MiB; the 1600×2278 build violated both dimensions. Reworked the layout in `generate.py`/`main.py` for a 1024-px-wide canvas (compact masthead/ticker/hero, six stories in two flowing newspaper columns instead of the 2×3 card grid); news content unchanged. New output: 1024×1022 px, 162,934 bytes, sha256 `8405f502027009cf526b8457f8d2e607a2e91cf5c3db38098ded81c512fa4b39`; `makefun-run.json` regenerated from a fresh timed run, and two consecutive `main.py` runs produced byte-identical PNGs.

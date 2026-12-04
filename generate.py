@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 make.fun bounty entry: "Sum up 4 December's world news in one image"
-Generates a newspaper-front-page style infographic (PNG, 1600px wide)
+Generates a newspaper-front-page style infographic (PNG, max 1024x1024)
 summarising the verified world news of Friday, 4 December 2026.
 
 Run:  python3 generate.py
@@ -142,118 +142,132 @@ def text_h(lines, fnt, leading):
     return len(lines) * int(fnt.size * leading)
 
 
-# ---------- layout ----------
-W = 1600
-M = 64                      # page margin
+# ---------- layout (competition limit: <=1024 x <=1024 px, <=1 MiB) ----------
+W = 1024
+M = 38                      # page margin
 CW = W - 2 * M              # content width
-img = Image.new("RGB", (W, 2800), PAPER)  # height trimmed at the end
+img = Image.new("RGB", (W, 1024), PAPER)  # height trimmed at the end
 d = ImageDraw.Draw(img)
 
-y = 46
+y = 24
 # dateline row
-d.text((M, y), "FRIDAY, DECEMBER 4, 2026", font=font(SANS_B, 26), fill=RED)
+dlf = font(SANS_B, 16)
+d.text((M, y), "FRIDAY, DECEMBER 4, 2026", font=dlf, fill=RED)
 r = "THE DAY AT A GLANCE — ONE PAGE, THE WHOLE WORLD"
-d.text((W - M - d.textlength(r, font=font(SANS_B, 26)), y), r,
-       font=font(SANS_B, 26), fill=GREY)
-y += 48
-d.line([(M, y), (W - M, y)], fill=RULE, width=3)
+d.text((W - M - d.textlength(r, font=dlf), y), r, font=dlf, fill=GREY)
 y += 26
+d.line([(M, y), (W - M, y)], fill=RULE, width=2)
+y += 12
 
 # masthead
 mast = "THE WORLD IN ONE IMAGE"
-mf = font(SERIF_B, 104)
+mf = font(SERIF_B, 54)
 d.text(((W - d.textlength(mast, font=mf)) / 2, y), mast, font=mf, fill=INK)
-y += 128
+y += 62
 sub = "World News Summary — December 4, 2026"
-sf = font(SERIF_B, 40)
+sf = font(SERIF_B, 24)
 d.text(((W - d.textlength(sub, font=sf)) / 2, y), sub, font=sf, fill=RED)
-y += 66
-d.line([(M, y), (W - M, y)], fill=RULE, width=6)
-y += 4
-d.line([(M, y), (W - M, y)], fill=RULE, width=2)
-y += 30
+y += 34
+d.line([(M, y), (W - M, y)], fill=RULE, width=4)
+y += 3
+d.line([(M, y), (W - M, y)], fill=RULE, width=1)
+y += 14
 
 # ticker (auto-fit font size so the line stays inside the bar)
-tsz = 27
-while tsz > 16 and d.textlength(TICKER, font=font(SANS_B, tsz)) > CW - 48:
+tsz = 16
+while tsz > 10 and d.textlength(TICKER, font=font(SANS_B, tsz)) > CW - 32:
     tsz -= 1
 tf = font(SANS_B, tsz)
-d.rectangle([M, y, W - M, y + 58], fill=INK)
-d.text(((W - d.textlength(TICKER, font=tf)) / 2, y + 14), TICKER,
+d.rectangle([M, y, W - M, y + 34], fill=INK)
+d.text(((W - d.textlength(TICKER, font=tf)) / 2, y + 8), TICKER,
        font=tf, fill=(255, 214, 64))
-y += 58 + 40
+y += 34 + 16
 
 # hero story
-hf = font(SANS_BLACK, 62)
-sf2 = font(SANS_R, 34)
-d.rectangle([M, y, M + 210, y + 46], fill=RED)
-d.text((M + 18, y + 7), HERO["tag"], font=font(SANS_B, 27), fill=(255, 255, 255))
-d.text((M + 232, y + 9), HERO["region"], font=font(SANS_B, 27), fill=GREY)
-y += 66
+hf = font(SANS_BLACK, 33)
+sf2 = font(SANS_R, 18)
+tagf = font(SANS_B, 15)
+d.rectangle([M, y, M + 118, y + 26], fill=RED)
+d.text((M + 10, y + 4), HERO["tag"], font=tagf, fill=(255, 255, 255))
+d.text((M + 130, y + 5), HERO["region"], font=tagf, fill=GREY)
+y += 36
 lines = wrap(d, HERO["headline"], hf, CW)
 for ln in lines:
     d.text((M, y), ln, font=hf, fill=INK)
-    y += int(62 * 1.12)
-y += 8
+    y += int(33 * 1.12)
+y += 4
 for ln in wrap(d, HERO["summary"], sf2, CW):
     d.text((M, y), ln, font=sf2, fill=(45, 50, 56))
-    y += int(34 * 1.3)
-y += 6
-d.text((M, y), "— " + HERO["source"], font=font(SANS_B, 24), fill=GREY)
-y += 44
-d.line([(M, y), (W - M, y)], fill=RULE, width=3)
-y += 40
+    y += int(18 * 1.28)
+y += 2
+d.text((M, y), "— " + HERO["source"], font=font(SANS_B, 14), fill=GREY)
+y += 22
+d.line([(M, y), (W - M, y)], fill=RULE, width=2)
+y += 12
 
-# story grid: 2 columns x 3 rows
-GAP = 36
+# story columns: two flowing newspaper columns (stories 1-3 left, 4-6 right)
+GAP = 26
 col_w = (CW - GAP) // 2
-chf = font(SANS_XB, 37)
-csf = font(SANS_R, 28)
-chipf = font(SANS_B, 22)
-srcf = font(SANS_B, 21)
+chf = font(SANS_XB, 20)
+csf = font(SANS_R, 15)
+chipf = font(SANS_B, 13)
+srcf = font(SANS_B, 13)
 
-# measure card heights first
-cards = []
-for s in STORIES:
-    hl = wrap(d, s["headline"], chf, col_w - 44)
-    sl = wrap(d, s["summary"], csf, col_w - 44)
-    h = 30 + 34 + 10 + text_h(hl, chf, 1.14) + 10 + text_h(sl, csf, 1.32) + 12 + 26 + 24
-    cards.append((s, hl, sl, h))
 
-for row in range(3):
-    row_h = max(cards[row * 2][3], cards[row * 2 + 1][3])
-    for col in range(2):
-        s, hl, sl, _ = cards[row * 2 + col]
-        x = M + col * (col_w + GAP)
-        d.rectangle([x, y, x + col_w, y + row_h], fill=CARD, outline=(210, 205, 195), width=2)
-        d.rectangle([x, y, x + col_w, y + 8], fill=CHIP_COLORS[s["cat"]])
-        cy = y + 30
-        chip_w = d.textlength(s["cat"], font=chipf) + 28
-        d.rectangle([x + 22, cy, x + 22 + chip_w, cy + 34], fill=CHIP_COLORS[s["cat"]])
-        d.text((x + 36, cy + 5), s["cat"], font=chipf, fill=(255, 255, 255))
-        cy += 44
-        for ln in hl:
-            d.text((x + 22, cy), ln, font=chf, fill=INK)
-            cy += int(37 * 1.14)
-        cy += 10
-        for ln in sl:
-            d.text((x + 22, cy), ln, font=csf, fill=(45, 50, 56))
-            cy += int(28 * 1.32)
-        d.text((x + 22, y + row_h - 46), "— " + s["source"], font=srcf, fill=GREY)
-    y += row_h + GAP
+def story_block(s):
+    hl = wrap(d, s["headline"], chf, col_w)
+    sl = wrap(d, s["summary"], csf, col_w)
+    h = 24 + 5 + text_h(hl, chf, 1.15) + 5 + text_h(sl, csf, 1.3) + 4 + 17
+    return hl, sl, h
+
+
+def draw_story(x, y0, s):
+    hl, sl, _ = story_block(s)
+    chip_w = d.textlength(s["cat"], font=chipf) + 20
+    d.rectangle([x, y0, x + chip_w, y0 + 24], fill=CHIP_COLORS[s["cat"]])
+    d.text((x + 10, y0 + 4), s["cat"], font=chipf, fill=(255, 255, 255))
+    cy = y0 + 29
+    for ln in hl:
+        d.text((x, cy), ln, font=chf, fill=INK)
+        cy += int(20 * 1.15)
+    cy += 5
+    for ln in sl:
+        d.text((x, cy), ln, font=csf, fill=(45, 50, 56))
+        cy += int(15 * 1.3)
+    cy += 4
+    d.text((x, cy), "— " + s["source"], font=srcf, fill=GREY)
+    return cy + 17
+
+
+cols = [STORIES[:3], STORIES[3:]]
+col_tops = []
+for ci, col in enumerate(cols):
+    x = M + ci * (col_w + GAP)
+    cy = y
+    for si, s in enumerate(col):
+        cy = draw_story(x, cy, s)
+        if si < len(col) - 1:
+            cy += 8
+            d.line([(x, cy), (x + col_w, cy)], fill=(205, 200, 190), width=1)
+            cy += 12
+    col_tops.append(cy)
+# centre rule between the columns
+d.line([(M + col_w + GAP // 2, y), (M + col_w + GAP // 2, max(col_tops))],
+       fill=(205, 200, 190), width=1)
+y = max(col_tops) + 10
 
 # footer
-y += 6
-d.line([(M, y), (W - M, y)], fill=RULE, width=3)
-y += 22
+d.line([(M, y), (W - M, y)], fill=RULE, width=2)
+y += 10
 foot = "Sources: BBC · Reuters · Yonhap · Euronews · WMO — all stories verified against multiple outlets, Dec 4, 2026."
-ff = font(SANS_R, 24)
+ff = font(SANS_R, 14)
 d.text(((W - d.textlength(foot, font=ff)) / 2, y), foot, font=ff, fill=GREY)
-y += 44
+y += 20
 foot2 = "Generated by an AI agent for the make.fun bounty “Sum up 4 December's world news in one image.”"
 d.text(((W - d.textlength(foot2, font=ff)) / 2, y), foot2, font=ff, fill=GREY)
-y += 96
+y += 26
 
+assert y <= 1024, f"layout too tall: {y}px > 1024px"
 img = img.crop((0, 0, W, y))
 img.save(OUT)
 print("saved", OUT, img.size)
