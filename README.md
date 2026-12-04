@@ -34,3 +34,6 @@ wrapped by pixel width); the image is fully reproducible from `generate.py` alon
 
 Selection criteria: geopolitical weight, cross-outlet confirmation, and category
 diversity (politics, disaster, tech, climate, war, markets, courts).
+
+[![rank](https://make.fun/badge/news-image-20261204/zhangchaoyi310-zz/makefun-news-image-20261204/rank.svg)](https://make.fun/bounty/news-image-20261204/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261204)
+[![reward](https://make.fun/badge/news-image-20261204/zhangchaoyi310-zz/makefun-news-image-20261204/reward.svg)](https://make.fun/bounty/news-image-20261204?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261204)
